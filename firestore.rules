@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isProxyServer() {
+      return request.resource.data.serverSecret == '8f4e8a4f-066f-4050-91a4-b20d641b08fd';
+    }
+
+    match /mods/{modId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /pending_mods/{modId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /system/{docId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /download_keys/{keyId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /users/{userId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /posts/{postId} {
+      allow read, create, update, delete: if true;
+      match /comments/{commentId} {
+        allow read, create, update, delete: if true;
+      }
+    }
+
+    match /follows/{followId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /chats/{chatId} {
+      allow read, create, update, delete: if true;
+      match /messages/{messageId} {
+        allow read, create, update, delete: if true;
+      }
+    }
+  }
+}

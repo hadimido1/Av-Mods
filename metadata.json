@@ -1,0 +1,6 @@
+{
+  "name": "AvMods",
+  "description": "Professional mods directory with admin functionality and MediaFire integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

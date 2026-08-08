@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="transparent"/>
+  <path d="M120 350 L200 150 L280 350 M150 280 L250 280" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M220 150 L300 350 L380 150 M300 350 L300 150" fill="none" stroke="#0a84ff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="50%" y="460" text-anchor="middle" font-family="-apple-system, sans-serif" font-weight="bold" font-size="64" fill="#ffffff" letter-spacing="4">AvMods</text>
+</svg>

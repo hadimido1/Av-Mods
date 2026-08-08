@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "Mod": {
+      "title": "Mod",
+      "description": "A game mod",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "mediafireUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "serverSecret": { "type": "string" },
+        "isDeleted": { "type": "boolean" }
+      },
+      "required": ["id", "title", "createdAt", "serverSecret"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "App settings",
+      "type": "object",
+      "properties": {
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "adminPasswords": { "type": "array" },
+        "triggerPasswords": { "type": "array" },
+        "pcBypassPasswords": { "type": "array" },
+        "serverSecret": { "type": "string" }
+      },
+      "required": ["serverSecret"]
+    }
+  },
+  "firestore": {
+    "/mods/{modId}": {
+      "schema": { "$ref": "Mod" },
+      "description": "Approved mods"
+    },
+    "/pending_mods/{modId}": {
+      "schema": { "$ref": "Mod" },
+      "description": "Mods waiting for approval"
+    },
+    "/system/{docId}": {
+      "schema": { "$ref": "Settings" },
+      "description": "System settings and secrets"
+    }
+  }
+}
