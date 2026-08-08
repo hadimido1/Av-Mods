@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { User, onAuthStateChanged } from "firebase/auth";
-import { auth, signInWithGoogle, signOutUser, getUserProfile, saveUserProfile } from "../lib/firebase";
+import { auth, signInWithGoogle, signInWithGoogleRedirect, checkRedirectResult, signOutUser, getUserProfile, saveUserProfile } from "../lib/firebase";
 import { UserProfile } from "../types";
 
 interface AuthContextType {
@@ -9,6 +9,7 @@ interface AuthContextType {
   loading: boolean;
   needsProfileSetup: boolean;
   loginWithGoogle: () => Promise<void>;
+  loginWithGoogleRedirect: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfileData: (updated: Partial<UserProfile>) => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -20,6 +21,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   needsProfileSetup: false,
   loginWithGoogle: async () => {},
+  loginWithGoogleRedirect: async () => {},
   logout: async () => {},
   updateProfileData: async () => {},
   refreshProfile: async () => {},
@@ -100,6 +102,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    // Check if user came back from Google Redirect sign-in
+    checkRedirectResult().then(async (redirectUser) => {
+      if (redirectUser) {
+        await fetchProfile(redirectUser);
+      }
+    }).catch((err) => {
+      console.warn("Redirect result error:", err);
+    });
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
@@ -127,6 +138,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setLoading(false);
     }
+  };
+
+  const loginWithGoogleRedirect = async () => {
+    await signInWithGoogleRedirect();
   };
 
   const logout = async () => {

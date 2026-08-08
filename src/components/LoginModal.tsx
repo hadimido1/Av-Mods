@@ -10,7 +10,7 @@ interface LoginModalProps {
 
 export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   useOverlayLock(isOpen);
-  const { loginWithGoogle } = useAuth();
+  const { loginWithGoogle, loginWithGoogleRedirect } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,9 +34,34 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       await loginWithGoogle();
       onClose();
     } catch (err: any) {
-      console.error(err);
-      setError("تعذر تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.");
+      console.error("Google login error:", err);
+      const code = err?.code || "";
+      if (code === "auth/unauthorized-domain") {
+        setError(
+          "النطاق غير مصرح به في Firebase. يرجى إضافة av-mods.vercel.app إلى قائمة (Authorized Domains) في Firebase Console -> Authentication -> Settings."
+        );
+      } else if (code === "auth/operation-not-allowed") {
+        setError(
+          "تسجيل الدخول عبر Google غير مفعّل في مشروع Firebase (av-mods). يرجى تفعيله من Firebase Console -> Authentication -> Sign-in method."
+        );
+      } else if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user") {
+        setError("تم إغلاق النافذة المنبثقة أو حظرها. يمكنك المحاولة مجدداً أو استخدام الدخول عبر التوجيه المباشر.");
+      } else {
+        setError(`تعذر تسجيل الدخول (${code || "خطأ غير معروف"}). يرجى التأكد من إعدادات Google في Firebase Console.`);
+      }
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLoginRedirect = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      await loginWithGoogleRedirect();
+    } catch (err: any) {
+      console.error("Google redirect login error:", err);
+      setError("تعذر التوجيه لتسجيل الدخول. تحقق من إعدادات مشروع Firebase.");
       setLoading(false);
     }
   };
@@ -60,8 +85,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
           </h2>
 
           {error && (
-            <div className="w-full mb-4 p-2.5 bg-red-500/10 border border-red-500/20 text-red-500 text-xs rounded-xl flex items-center gap-2 text-right">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="w-full mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-500 text-xs rounded-2xl flex items-start gap-2 text-right leading-relaxed">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -71,7 +96,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
               type="button"
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full py-3 px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-2xl text-xs transition-all shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
+              className="w-full py-3 px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-2xl text-xs transition-all shadow-md flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin text-current" />
@@ -98,6 +123,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   <span>الدخول بحساب Google</span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGoogleLoginRedirect}
+              disabled={loading}
+              className="w-full py-2.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium rounded-2xl text-xs transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+            >
+              <span>تسجيل الدخول عبر التوجيه المباشر (Redirect)</span>
             </button>
           </div>
 

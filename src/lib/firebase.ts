@@ -3,6 +3,8 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   signInWithPopup, 
+  signInWithRedirect,
+  getRedirectResult,
   signOut, 
   onAuthStateChanged,
   User 
@@ -53,7 +55,26 @@ export const signInWithGoogle = async () => {
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (error) {
-    console.error("Error signing in with Google", error);
+    console.error("Error signing in with Google popup", error);
+    throw error;
+  }
+};
+
+export const signInWithGoogleRedirect = async () => {
+  try {
+    await signInWithRedirect(auth, googleProvider);
+  } catch (error) {
+    console.error("Error signing in with Google redirect", error);
+    throw error;
+  }
+};
+
+export const checkRedirectResult = async () => {
+  try {
+    const result = await getRedirectResult(auth);
+    return result?.user || null;
+  } catch (error) {
+    console.error("Error getting redirect result", error);
     throw error;
   }
 };
@@ -525,11 +546,18 @@ export const listenToChatMessages = (chatId: string, callback: (messages: ChatMe
     (err) => {
       console.error("listenToChatMessages error:", err);
       const fallbackQ = query(messagesRef);
-      return onSnapshot(fallbackQ, (snap) => {
-        const msgs = snap.docs.map((d) => d.data() as ChatMessage);
-        msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        callback(msgs);
-      });
+      return onSnapshot(
+        fallbackQ,
+        (snap) => {
+          const msgs = snap.docs.map((d) => d.data() as ChatMessage);
+          msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          callback(msgs);
+        },
+        (fallbackErr) => {
+          console.warn("Fallback chat listener error:", fallbackErr);
+          callback([]);
+        }
+      );
     }
   );
 };

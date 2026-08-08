@@ -71,15 +71,23 @@ export const CommunityPage: React.FC = () => {
 
       // Fetch Recent Posts
       try {
-        const postsQ = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(25));
-        const postsSnap = await getDocs(postsQ);
-        const postsData = postsSnap.docs.map((d) => d.data() as SocialPost);
+        let postsData: SocialPost[] = [];
+        try {
+          const postsQ = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(25));
+          const postsSnap = await getDocs(postsQ);
+          postsData = postsSnap.docs.map((d) => d.data() as SocialPost);
+        } catch (err) {
+          console.warn("Ordered posts query failed, trying unordered query:", err);
+          const fallbackSnap = await getDocs(collection(db, "posts"));
+          postsData = fallbackSnap.docs.map((d) => d.data() as SocialPost);
+          postsData.sort((a, b) => b.createdAt - a.createdAt);
+        }
         setPosts(postsData);
 
         const aMap = await getAuthorsMap(postsData.map((p) => p.authorId));
         setAuthorsMap(aMap);
       } catch (e) {
-        console.error("Posts fetch error:", e);
+        console.warn("Posts fetch error:", e);
       }
 
       // Fetch Creators
