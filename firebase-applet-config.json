@@ -1,12 +1,10 @@
 {
-  "projectId": "avmods-a7eca",
-  "appId": "1:959907232121:web:9bf94732756d42287697a8",
-  "apiKey": "AIzaSyC1wgwHF6rXQJhrq15PaHh_SeadxoCVU5c",
-  "authDomain": "avmods-a7eca.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-avmods-1866ace9-f200-4a11-adf6-7a82f0025647",
-  "storageBucket": "avmods-a7eca.firebasestorage.app",
-  "messagingSenderId": "959907232121",
-  "measurementId": "",
-  "oAuthClientId": "959907232121-qfpo8uqc48eld5vlua1e4gq7o0dihi0t.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "av-mods",
+  "appId": "1:781795001014:web:c8fb5a8525fe773ca2067e",
+  "apiKey": "AIzaSyBMZhlhX8_n9BMkSGUFJpe_gtXqF8pCmek",
+  "authDomain": "av-mods.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "av-mods.firebasestorage.app",
+  "messagingSenderId": "781795001014",
+  "measurementId": ""
 }

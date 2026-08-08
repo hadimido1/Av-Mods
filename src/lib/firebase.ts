@@ -27,7 +27,7 @@ import { UserProfile, SocialPost, PostComment, FollowRelation, Mod, Notification
 
 import firebaseConfigJson from "../../firebase-applet-config.json";
 
-const defaultProjectId = firebaseConfigJson.projectId || "avmods-a7eca";
+const defaultProjectId = firebaseConfigJson.projectId || "av-mods";
 const currentProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || defaultProjectId;
 
 const firebaseConfig = {
