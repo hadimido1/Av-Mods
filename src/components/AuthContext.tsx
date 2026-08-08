@@ -32,42 +32,70 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [needsProfileSetup, setNeedsProfileSetup] = useState(false);
 
   const fetchProfile = async (firebaseUser: User) => {
-    let p = await getUserProfile(firebaseUser.uid);
-    const googlePhoto = firebaseUser.photoURL || "";
+    try {
+      let p = await getUserProfile(firebaseUser.uid);
+      const googlePhoto = firebaseUser.photoURL || "";
 
-    if (!p) {
-      // First time user registration profile
-      const defaultUsername = (firebaseUser.email?.split("@")[0] || "user" + Date.now().toString().slice(-4)).toLowerCase().replace(/[^a-z0-9_]/g, "");
-      const newProfile: UserProfile = {
+      if (!p) {
+        // First time user registration profile
+        const defaultUsername = (firebaseUser.email?.split("@")[0] || "user" + Date.now().toString().slice(-4)).toLowerCase().replace(/[^a-z0-9_]/g, "");
+        const newProfile: UserProfile = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email || "",
+          displayName: firebaseUser.displayName || defaultUsername,
+          username: defaultUsername,
+          photoURL: googlePhoto || `https://api.dicebear.com/7.x/adventurer/svg?seed=${firebaseUser.uid}&backgroundColor=b6e3f4,c0aede,d1d4f9`,
+          coverURL: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+          bio: "",
+          age: "",
+          createdAt: Date.now(),
+          followersCount: 0,
+          followingCount: 0,
+          modsCount: 0,
+          isProfileComplete: false,
+        };
+        try {
+          await saveUserProfile(newProfile);
+        } catch (saveErr) {
+          console.warn("Could not save initial profile to Firestore:", saveErr);
+        }
+        setProfile(newProfile);
+        setNeedsProfileSetup(true);
+      } else {
+        // If existing profile lacks photoURL or uses default dicebear avatar, update with Google account photo
+        if ((!p.photoURL || p.photoURL.includes("dicebear.com")) && googlePhoto) {
+          p.photoURL = googlePhoto;
+          try {
+            await saveUserProfile(p);
+          } catch (saveErr) {
+            console.warn("Could not update photoURL in Firestore:", saveErr);
+          }
+        }
+        setProfile(p);
+        if (!p.isProfileComplete || !p.username) {
+          setNeedsProfileSetup(true);
+        } else {
+          setNeedsProfileSetup(false);
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to fetch profile from Firestore, using fallback profile:", err);
+      const defaultUsername = (firebaseUser.email?.split("@")[0] || "user").toLowerCase().replace(/[^a-z0-9_]/g, "");
+      setProfile({
         uid: firebaseUser.uid,
         email: firebaseUser.email || "",
         displayName: firebaseUser.displayName || defaultUsername,
         username: defaultUsername,
-        photoURL: googlePhoto || `https://api.dicebear.com/7.x/adventurer/svg?seed=${firebaseUser.uid}&backgroundColor=b6e3f4,c0aede,d1d4f9`,
+        photoURL: firebaseUser.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${firebaseUser.uid}`,
         coverURL: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
         bio: "",
-        age: "",
         createdAt: Date.now(),
         followersCount: 0,
         followingCount: 0,
         modsCount: 0,
-        isProfileComplete: false,
-      };
-      await saveUserProfile(newProfile);
-      setProfile(newProfile);
-      setNeedsProfileSetup(true);
-    } else {
-      // If existing profile lacks photoURL or uses default dicebear avatar, update with Google account photo
-      if ((!p.photoURL || p.photoURL.includes("dicebear.com")) && googlePhoto) {
-        p.photoURL = googlePhoto;
-        await saveUserProfile(p);
-      }
-      setProfile(p);
-      if (!p.isProfileComplete || !p.username) {
-        setNeedsProfileSetup(true);
-      } else {
-        setNeedsProfileSetup(false);
-      }
+        isProfileComplete: true,
+      });
+      setNeedsProfileSetup(false);
     }
   };
 

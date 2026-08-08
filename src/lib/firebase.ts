@@ -27,19 +27,21 @@ import { UserProfile, SocialPost, PostComment, FollowRelation, Mod, Notification
 
 import firebaseConfigJson from "../../firebase-applet-config.json";
 
+const defaultProjectId = firebaseConfigJson.projectId || "avmods-a7eca";
+const currentProjectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || defaultProjectId;
+
 const firebaseConfig = {
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || firebaseConfigJson.projectId || "able-elysium-mcf5x",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfigJson.appId || "1:941468108123:web:c8fb5a8525fe773ca2067e",
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfigJson.apiKey || "AIzaSyBMZhlhX8_n9BMkSGUFJpe_gtXqF8pCmek",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfigJson.authDomain || "able-elysium-mcf5x.firebaseapp.com",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfigJson.storageBucket || "able-elysium-mcf5x.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfigJson.messagingSenderId || "941468108123",
+  projectId: currentProjectId,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || firebaseConfigJson.appId,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfigJson.apiKey,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || firebaseConfigJson.authDomain || `${currentProjectId}.firebaseapp.com`,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || firebaseConfigJson.storageBucket || `${currentProjectId}.firebasestorage.app`,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfigJson.messagingSenderId,
 };
 
 const targetDbId =
   import.meta.env.VITE_FIREBASE_DATABASE_ID ||
-  firebaseConfigJson.firestoreDatabaseId ||
-  "ai-studio-1866ace9-f200-4a11-adf6-7a82f0025647";
+  (firebaseConfigJson.firestoreDatabaseId && firebaseConfigJson.firestoreDatabaseId !== "(default)" ? firebaseConfigJson.firestoreDatabaseId : undefined);
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
